@@ -4,9 +4,9 @@
 <script>
 (function(){
 var S='40cb5efbc187432eff68adbd5c8ded4b',IT=600000,LS='shenyu_k',$=function(i){return document.getElementById(i)},hex=function(h){return new Uint8Array(h.match(/../g).map(function(x){return parseInt(x,16)}))},toHex=function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')};
-var data=null,ver='5e10460a2c';
+var data=null,ver='d8a661452c';
 function ask(m){$('f').hidden=false;$('bar').hidden=true;$('msg').textContent=m||'';$('p').focus()}
-async function load(){if(data)return data;$('bar').hidden=false;$('f').hidden=true;$('msg').textContent='下載中…';var r=await fetch('game.bin?'+ver);if(!r.ok)throw 'net';var n=+r.headers.get('content-length')||18145280,rd=r.body.getReader(),L=[],k=0;for(;;){var q=await rd.read();if(q.done)break;L.push(q.value);k+=q.value.length;document.querySelector('#bar i').style.width=Math.min(100,k/n*100)+'%'}var o=new Uint8Array(k),p=0;L.forEach(function(c){o.set(c,p);p+=c.length});return data=o}
+async function load(){if(data)return data;$('bar').hidden=false;$('f').hidden=true;$('msg').textContent='下載中…';var r=await fetch('game.bin?'+ver);if(!r.ok)throw 'net';var n=+r.headers.get('content-length')||18145360,rd=r.body.getReader(),L=[],k=0;for(;;){var q=await rd.read();if(q.done)break;L.push(q.value);k+=q.value.length;document.querySelector('#bar i').style.width=Math.min(100,k/n*100)+'%'}var o=new Uint8Array(k),p=0;L.forEach(function(c){o.set(c,p);p+=c.length});return data=o}
 async function go(key){var d;try{d=await load()}catch(e){ask('下載失敗，請檢查網路後再試');return}
  $('msg').textContent='開啟中…';
  try{var iv=d.slice(0,16),mac=d.slice(16,48),ct=d.subarray(48);
