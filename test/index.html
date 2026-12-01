@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>神域</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14110f;color:#f3e9d3;font:18px/1.6 KaiTi,"DFKai-SB","標楷體",serif}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}h1{margin:0;font-size:52px;letter-spacing:.2em;text-indent:.2em}form{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}input,button{font:inherit;padding:12px 14px;border:1px solid #7a5c34;border-radius:6px;background:#241d18;color:#f3e9d3;width:100%;text-align:center}button{background:#8c2a22;border-color:#8c2a22;cursor:pointer}#bar{width:min(320px,100%);height:8px;border-radius:4px;background:#2b231d;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#e2b340;transition:width .2s}[hidden]{display:none!important}#msg{min-height:1.6em;color:#d9c6a0;font-size:16px}</style>
+<main><h1>神域</h1><form id="f" hidden><input id="p" type="password" autocomplete="current-password" placeholder="輸入通行碼" required><button>進入</button></form><div id="bar" hidden><i></i></div><div id="msg"></div></main>
+<script>
+(function(){
+var S='40cb5efbc187432eff68adbd5c8ded4b',IT=600000,LS='shenyu_k',$=function(i){return document.getElementById(i)},hex=function(h){return new Uint8Array(h.match(/../g).map(function(x){return parseInt(x,16)}))},toHex=function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')};
+var data=null,ver='5e10460a2c';
+function ask(m){$('f').hidden=false;$('bar').hidden=true;$('msg').textContent=m||'';$('p').focus()}
+async function load(){if(data)return data;$('bar').hidden=false;$('f').hidden=true;$('msg').textContent='下載中…';var r=await fetch('game.bin?'+ver);if(!r.ok)throw 'net';var n=+r.headers.get('content-length')||18145280,rd=r.body.getReader(),L=[],k=0;for(;;){var q=await rd.read();if(q.done)break;L.push(q.value);k+=q.value.length;document.querySelector('#bar i').style.width=Math.min(100,k/n*100)+'%'}var o=new Uint8Array(k),p=0;L.forEach(function(c){o.set(c,p);p+=c.length});return data=o}
+async function go(key){var d;try{d=await load()}catch(e){ask('下載失敗，請檢查網路後再試');return}
+ $('msg').textContent='開啟中…';
+ try{var iv=d.slice(0,16),mac=d.slice(16,48),ct=d.subarray(48);
+  var hk=await crypto.subtle.importKey('raw',key.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  var m=new Uint8Array(16+ct.length);m.set(iv);m.set(ct,16);
+  if(!await crypto.subtle.verify('HMAC',hk,mac,m))throw 'bad';
+  var ak=await crypto.subtle.importKey('raw',key.slice(0,32),'AES-CBC',false,['decrypt']);
+  var pt=await crypto.subtle.decrypt({name:'AES-CBC',iv:iv},ak,ct);
+  var h=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  try{localStorage.setItem(LS,toHex(key))}catch(e){}
+  document.open();document.write(h);document.close();
+ }catch(e){try{localStorage.removeItem(LS)}catch(_){}ask(e=='bad'?'通行碼不對':'開啟失敗，請改用新版瀏覽器')}}
+$('f').onsubmit=async function(e){e.preventDefault();$('msg').textContent='驗證中…';var b=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);var k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:hex(S),iterations:IT,hash:'SHA-256'},b,512));go(k)};
+var s=null;try{s=localStorage.getItem(LS)}catch(e){}
+if(s&&s.length==128)go(hex(s));else ask('');
+})();
+</script></html>
